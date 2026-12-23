@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import Category from "../models/category.model.js";
 import Task from "../models/task.model.js";
+import Note from "../models/note.model.js";
+import { invalidateNoteCache, buildNoteScope } from "../utils/noteCache.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -116,8 +118,13 @@ export const deleteCategory = asyncHandler(async (req, res) => {
     { owner: req.user._id, category: id },
     { $set: { category: null } }
   );
+  await Note.updateMany(
+    { owner: req.user._id, category: id },
+    { $set: { category: null } }
+  );
 
   await invalidateCategoryCache(req.user._id.toString()); // NEW
+  await invalidateNoteCache(buildNoteScope({ userId: req.user._id }));
 
   return res
     .status(200)

@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import Task from "../models/task.model.js";
+import Note from "../models/note.model.js";
+import { invalidateNoteCache, buildNoteScope } from "../utils/noteCache.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -362,6 +364,13 @@ export const deleteTask = asyncHandler(async (req, res) => {
   }
 
   await Task.findByIdAndDelete(id);
+  await Note.updateMany(
+    { linkedTasks: id },
+    { $pull: { linkedTasks: id } },
+  );
+  await invalidateNoteCache(
+    buildNoteScope({ userId: task.owner, workspaceId: task.workspace }),
+  );
 
   await invalidateTaskCache(scopeFromTask(task));
   emitTaskEvent(req, task, "task:deleted");

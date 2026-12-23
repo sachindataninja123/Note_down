@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import Workspace from "../models/workspace.model.js";
 import Task from "../models/task.model.js";
+import Note from "../models/note.model.js";
+import { invalidateNoteCache, buildNoteScope } from "../utils/noteCache.js";
 import { ejectFromWorkspace, emitWorkspaceChanged } from "../utils/realtime.js";
 import Notification from "../models/notification.model.js";
 import User from "../models/user.model.js";
@@ -87,7 +89,9 @@ export const deleteWorkspace = asyncHandler(async (req, res) => {
 
   await Notification.deleteMany({ task: { $in: taskIds } });
   await Task.deleteMany({ workspace: id });
+  await Note.deleteMany({ workspace: id });
   await Workspace.findByIdAndDelete(id);
+  await invalidateNoteCache(buildNoteScope({ workspaceId: id }));
 
   // The workspace's feed can't be read by anyone once it is gone, so drop it,
   // and leave a single personal-scope record for the person who deleted it.

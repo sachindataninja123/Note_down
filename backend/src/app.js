@@ -15,6 +15,7 @@ import invitationRouter from "./routes/invitation.routes.js";
 import commentRouter from "./routes/comment.routes.js";
 import activityRouter from "./routes/activity.routes.js";
 import analyticsRouter from "./routes/analytics.routes.js";
+import noteRouter from "./routes/note.routes.js";
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use("/api/v1/invitations", invitationRouter);
 app.use("/api/v1/tasks", commentRouter);
 app.use("/api/v1/activity", activityRouter);
 app.use("/api/v1/analytics", analyticsRouter);
+app.use("/api/v1/notes", noteRouter);
 
 // 404 Catch-all Handler
 app.use((req, res, next) => {
