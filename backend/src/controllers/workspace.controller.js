@@ -59,8 +59,8 @@ export const getUserWorkspaces = asyncHandler(async (req, res) => {
   const workspaces = await Workspace.find({
     $or: [{ owner: req.user._id }, { "members.user": req.user._id }],
   })
-    .populate("owner", "name email avatar")
-    .populate("members.user", "name email avatar");
+    .populate("owner", "name email profilePic.url")
+    .populate("members.user", "name email profilePic.url");
 
   setCachedWorkspaces(userId, workspaces); // NEW — don't block the response
 
@@ -159,7 +159,7 @@ export const removeMember = asyncHandler(async (req, res) => {
   ejectFromWorkspace(memberId, workspace._id);
   emitWorkspaceChanged(workspace._id, "members");
 
-  const populated = await workspace.populate("members.user", "name email avatar");
+  const populated = await workspace.populate("members.user", "name email profilePic.url");
 
   return res
     .status(200)

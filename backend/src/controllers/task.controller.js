@@ -105,7 +105,7 @@ export const createTask = asyncHandler(async (req, res) => {
 
   const populated = await task.populate([
     { path: "category", select: "name color icon" },
-    { path: "assignedTo", select: "name email avatar" }, // NEW
+    { path: "assignedTo", select: "name email profilePic.url" }, // NEW
   ]);
 
   for (const userId of validAssignees) {
@@ -179,7 +179,7 @@ export const getAllTasks = asyncHandler(async (req, res) => {
   const tasks = await Task.find(query)
     .populate("category", "name color icon")
     .populate("owner", "name email")
-    .populate("assignedTo", "name email avatar")
+    .populate("assignedTo", "name email profilePic.url")
     .sort({ completed: 1, createdAt: -1 });
 
   if (cacheable) {
@@ -254,7 +254,7 @@ export const updateTask = asyncHandler(async (req, res) => {
     { new: true, runValidators: true },
   )
     .populate("category", "name color icon")
-    .populate("assignedTo", "name email avatar");
+    .populate("assignedTo", "name email profilePic.url");
 
   await invalidateTaskCache(scopeFromTask(updatedTask));
   emitTaskEvent(req, updatedTask, "task:upserted");
@@ -328,7 +328,7 @@ export const updateTaskStatus = asyncHandler(async (req, res) => {
   const populated = await task.populate([
     { path: "category", select: "name color icon" },
     { path: "owner", select: "name email" },
-    { path: "assignedTo", select: "name email avatar" },
+    { path: "assignedTo", select: "name email profilePic.url" },
   ]);
 
   return res
@@ -410,7 +410,7 @@ export const assignTask = asyncHandler(async (req, res) => {
 
   const populated = await task.populate([
     { path: "category", select: "name color icon" },
-    { path: "assignedTo", select: "name email avatar" },
+    { path: "assignedTo", select: "name email profilePic.url" },
   ]);
 
   await invalidateTaskCache(scopeFromTask(task));

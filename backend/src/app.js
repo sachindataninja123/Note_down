@@ -10,6 +10,7 @@ import workspaceRouter from "./routes/workspace.routes.js";
 import notificationRouter from "./routes/notification.routes.js";
 
 import { ApiError } from "./utils/ApiError.js";
+import { apiLimiter } from "./middlewares/rateLimiter.js";
 import invitationRouter from "./routes/invitation.routes.js";
 import commentRouter from "./routes/comment.routes.js";
 import activityRouter from "./routes/activity.routes.js";
@@ -17,8 +18,8 @@ import analyticsRouter from "./routes/analytics.routes.js";
 
 const app = express();
 
-app.use(express.json({ limit: "16kb" }));
-app.use(express.urlencoded({ extended: true, limit: "16kb" }));
+app.use(express.json({ limit: "512kb" }));
+app.use(express.urlencoded({ extended: true, limit: "512kb" }));
 app.use(cookieParser());
 app.use(morgan("dev"));
 
@@ -38,6 +39,7 @@ app.get("/health", (req, res) => {
 });
 
 // API Routes
+app.use("/api/v1", apiLimiter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/categories", categoryRouter);
 app.use("/api/v1/tasks", taskRouter);

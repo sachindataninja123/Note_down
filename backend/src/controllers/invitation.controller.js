@@ -217,7 +217,7 @@ export const acceptInvite = asyncHandler(async (req, res) => {
 
   const populated = await workspace.populate(
     "members.user",
-    "name email avatar",
+    "name email profilePic.url",
   );
 
   return res
