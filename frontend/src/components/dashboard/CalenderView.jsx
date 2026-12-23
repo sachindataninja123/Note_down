@@ -175,7 +175,7 @@ export default function CalendarView({ tasks, onOpenTask, onCreateOnDate }) {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="grid grid-cols-7 border-b border-line bg-[#FAFAF8]">
+        <div className="grid grid-cols-7 border-b border-line bg-subtle">
           {days.slice(0, 7).map((d) => (
             <div
               key={d.getDay()}
@@ -204,7 +204,7 @@ export default function CalendarView({ tasks, onOpenTask, onCreateOnDate }) {
                 key={key}
                 onClick={() => handleCellClick(key)}
                 className={`group relative min-w-0 border-b border-r border-line p-1 sm:p-1.5 cursor-pointer transition hover:bg-brand-50/40 ${
-                  outside ? "bg-[#FAFAF8]" : ""
+                  outside ? "bg-subtle" : ""
                 } ${isSelected ? "ring-2 ring-inset ring-brand-600/40" : ""}`}
               >
                 <div className="flex items-center justify-between">

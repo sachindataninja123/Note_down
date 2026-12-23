@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { Loader2, Zap, CheckCircle2, XCircle, Mail } from "lucide-react";
+import { Loader2, CheckCircle2, XCircle, Mail } from "lucide-react";
 import invitationService from "../features/invitation/invitationService";
+import PulseMark from "../components/PulseMark";
+import ThemeToggle from "../components/ThemeToggle";
 
 export default function InviteAccept() {
   const { token } = useParams();
@@ -116,8 +118,8 @@ export default function InviteAccept() {
   if (isFetching || authLoading) {
     return (
       <CenteredShell>
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-        <p className="text-sm text-slate-500 mt-3">Loading invitation…</p>
+        <Loader2 className="w-6 h-6 animate-spin text-brand-600" />
+        <p className="text-sm text-ink-400 mt-3">Loading invitation…</p>
       </CenteredShell>
     );
   }
@@ -125,11 +127,11 @@ export default function InviteAccept() {
   if (fetchError) {
     return (
       <CenteredShell>
-        <XCircle className="w-10 h-10 text-rose-500 mb-3" />
-        <p className="text-slate-900 font-semibold">{fetchError}</p>
+        <XCircle className="w-10 h-10 text-danger-600 mb-3" />
+        <p className="text-ink-900 font-semibold">{fetchError}</p>
         <Link
           to="/"
-          className="mt-4 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+          className="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
           Go to dashboard
         </Link>
@@ -146,18 +148,18 @@ export default function InviteAccept() {
     return (
       <CenteredShell>
         {isAccepted ? (
-          <CheckCircle2 className="w-10 h-10 text-emerald-500 mb-3" />
+          <CheckCircle2 className="w-10 h-10 text-success-600 mb-3" />
         ) : (
-          <XCircle className="w-10 h-10 text-slate-400 mb-3" />
+          <XCircle className="w-10 h-10 text-ink-400 mb-3" />
         )}
-        <p className="text-slate-900 font-semibold">
+        <p className="text-ink-900 font-semibold">
           {isAccepted && "You've joined the workspace!"}
           {isRejected && "Invitation declined"}
           {isExpired && "This invitation has expired"}
         </p>
         <Link
           to="/"
-          className="mt-4 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+          className="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
           Go to dashboard
         </Link>
@@ -169,12 +171,12 @@ export default function InviteAccept() {
   if (isAuthenticated && user?.email !== invite.email) {
     return (
       <CenteredShell>
-        <Mail className="w-10 h-10 text-amber-500 mb-3" />
-        <p className="text-slate-900 font-semibold text-center">
+        <Mail className="w-10 h-10 text-warning-600 mb-3" />
+        <p className="text-ink-900 font-semibold text-center">
           This invite was sent to{" "}
-          <span className="text-indigo-600">{invite.email}</span>
+          <span className="text-brand-600">{invite.email}</span>
         </p>
-        <p className="text-sm text-slate-500 mt-1 text-center">
+        <p className="text-sm text-ink-400 mt-1 text-center">
           You're logged in as {user?.email}. Log out and sign in with the
           invited email to accept.
         </p>
@@ -182,7 +184,7 @@ export default function InviteAccept() {
           to={`/login?redirect=${encodeURIComponent(`/invite/${token}`)}&email=${encodeURIComponent(
             invite.email,
           )}`}
-          className="mt-4 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+          className="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
           Switch account
         </Link>
@@ -193,29 +195,31 @@ export default function InviteAccept() {
   // Authenticated, correct email, pending invite — show Accept/Reject.
   return (
     <CenteredShell>
-      <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 mb-4">
-        <Zap className="w-6 h-6" fill="currentColor" />
+      <div className="mb-3 inline-flex items-center justify-center">
+        <PulseMark className="h-6 w-24" />
       </div>
-      <h1 className="text-xl font-bold text-slate-900 text-center">
+      <h1 className="text-xl font-bold text-ink-900 text-center">
         Join "{invite.workspace?.name}"
       </h1>
-      <p className="text-sm text-slate-500 mt-2 text-center">
+      <p className="text-sm text-ink-400 mt-2 text-center">
         You've been invited as a{" "}
-        <span className="font-semibold">{invite.role}</span>.
+        <span className="font-semibold text-ink-900">{invite.role}</span>.
       </p>
 
       <div className="flex gap-3 mt-6 w-full">
         <button
+          type="button"
           onClick={handleReject}
           disabled={isProcessing}
-          className="flex-1 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition disabled:opacity-50"
+          className="flex-1 py-3 rounded-xl text-sm font-semibold text-ink-600 bg-canvas border border-line hover:text-ink-900 transition disabled:opacity-50 cursor-pointer"
         >
           Decline
         </button>
         <button
+          type="button"
           onClick={handleAccept}
           disabled={isProcessing}
-          className="flex-1 py-3 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition disabled:opacity-50 flex items-center justify-center"
+          className="flex-1 py-3 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition disabled:opacity-50 flex items-center justify-center cursor-pointer"
         >
           {isProcessing ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -230,8 +234,11 @@ export default function InviteAccept() {
 
 function CenteredShell({ children }) {
   return (
-    <div className="min-h-screen w-full bg-slate-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-8 flex flex-col items-center shadow-sm">
+    <div className="relative min-h-screen w-full bg-canvas flex items-center justify-center p-6">
+      <div className="absolute right-5 top-5">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-sm bg-surface border border-line rounded-2xl p-8 flex flex-col items-center shadow-card">
         {children}
       </div>
     </div>

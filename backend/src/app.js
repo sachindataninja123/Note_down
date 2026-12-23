@@ -11,6 +11,7 @@ import notificationRouter from "./routes/notification.routes.js";
 
 import { ApiError } from "./utils/ApiError.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
+import { getAllowedOrigins } from "./utils/corsOrigins.js";
 import invitationRouter from "./routes/invitation.routes.js";
 import commentRouter from "./routes/comment.routes.js";
 import activityRouter from "./routes/activity.routes.js";
@@ -18,6 +19,7 @@ import analyticsRouter from "./routes/analytics.routes.js";
 import noteRouter from "./routes/note.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(express.json({ limit: "512kb" }));
 app.use(express.urlencoded({ extended: true, limit: "512kb" }));
@@ -26,8 +28,7 @@ app.use(morgan("dev"));
 
 app.use(
   cors({
-    // origin:"https://note-down-1-8smd.onrender.com",
-    origin : process.env.CORS_ORIGIN,
+    origin: getAllowedOrigins(),
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Socket-Id"],

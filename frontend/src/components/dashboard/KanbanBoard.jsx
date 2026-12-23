@@ -39,7 +39,7 @@ function TaskCard({ task, status, isSaving, onOpen, onMove, onDragStart }) {
       draggable
       onDragStart={(e) => onDragStart(e, task._id)}
       className={`rounded-xl border border-line bg-surface p-3 shadow-card transition ${
-        isSaving ? "opacity-60" : "hover:border-[#D8D8D2]"
+        isSaving ? "opacity-60" : "hover:border-ink-400/50"
       } cursor-grab active:cursor-grabbing`}
     >
       <button
@@ -173,7 +173,7 @@ export default function KanbanBoard({ tasks, onOpenTask }) {
             className={`flex min-h-64 flex-col rounded-2xl border p-2.5 transition ${
               dragOver === col.value
                 ? "border-brand-600 bg-brand-50"
-                : "border-line bg-[#FAFAF8]"
+                : "border-line bg-subtle"
             }`}
           >
             <header className="mb-2.5 flex items-center justify-between px-1">

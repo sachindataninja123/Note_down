@@ -10,6 +10,7 @@ import {
   subscribeStatus,
 } from "../lib/socket";
 import { refreshTasks } from "../features/tasks/taskSlice";
+import { refreshNotes, fetchNoteTags } from "../features/notes/noteSlice";
 import { fetchWorkspaces } from "../features/workspaces/workspaceSlice";
 import { fetchComments } from "../features/comments/commentSlice";
 import {
@@ -86,6 +87,13 @@ export default function RealtimeBridge() {
       if (inCurrentScope(ev)) refreshList();
     };
 
+    const onNoteEvent = (ev) => {
+      if (inCurrentScope(ev)) {
+        dispatch(refreshNotes());
+        dispatch(fetchNoteTags());
+      }
+    };
+
     const onComment = (ev) => {
       if (!ev?.taskId) return;
       const loaded = store.getState().comments.commentsByTask[ev.taskId];
@@ -130,6 +138,8 @@ export default function RealtimeBridge() {
     socket.on("connect_error", onConnectError);
     socket.on("task:upserted", onTaskEvent);
     socket.on("task:deleted", onTaskEvent);
+    socket.on("note:upserted", onNoteEvent);
+    socket.on("note:deleted", onNoteEvent);
     socket.on("comment:changed", onComment);
     socket.on("notification:new", onNotification);
     socket.on("workspace:changed", onWorkspaceChanged);
@@ -143,6 +153,8 @@ export default function RealtimeBridge() {
       socket.off("connect_error", onConnectError);
       socket.off("task:upserted", onTaskEvent);
       socket.off("task:deleted", onTaskEvent);
+      socket.off("note:upserted", onNoteEvent);
+      socket.off("note:deleted", onNoteEvent);
       socket.off("comment:changed", onComment);
       socket.off("notification:new", onNotification);
       socket.off("workspace:changed", onWorkspaceChanged);

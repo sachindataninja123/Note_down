@@ -1,5 +1,5 @@
-
 import { useDispatch, useSelector } from "react-redux";
+import { Plus } from "lucide-react";
 import {
   setStatusFilter,
   setAssignedToMeFilter,
@@ -18,63 +18,62 @@ export default function FilterBar({ onOpenCategoryModal, hideStatus = false }) {
   );
   const assignedToMe = useSelector((state) => state.tasks.assignedToMe);
   const currentWorkspace = useSelector(
-    (state) => state.workspaces.currentWorkspace);
+    (state) => state.workspaces.currentWorkspace,
+  );
 
   return (
-    <div className="bg-[#FAFAF8] p-2.5 sm:p-3 rounded-2xl border border-line mb-5 sm:mb-6 flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch md:items-center justify-between shadow-[0_2px_8px_rgba(20,21,26,0.015)]">
-      {/* Status Segmented Control (Full width on mobile, auto on desktop) */}
+    <div className="mb-4 flex flex-col items-stretch justify-between gap-2.5 rounded-2xl border border-line bg-subtle p-2.5 shadow-card sm:mb-5 sm:p-3 md:flex-row md:items-center">
+      {/* Status Segmented Control */}
       {(!hideStatus || currentWorkspace) && (
-      <div className="flex items-center bg-white p-1 rounded-xl border border-line w-full md:w-auto shadow-xs overflow-x-auto">
-        {!hideStatus &&
-          STATUS_TABS.map((tab) => {
-            const isActive = statusFilter === tab.value;
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                onClick={() => dispatch(setStatusFilter(tab.value))}
-                className={`flex-1 md:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all cursor-pointer select-none active:scale-[0.98] ${
-                  isActive
-                    ? "bg-indigo-500 text-white shadow-sm shadow-[#432DD7]/25"
-                    : "text-[#63656F] hover:text-ink-900 hover:bg-[#F7F7F5]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        {currentWorkspace && (
-          <button
-            type="button"
-            onClick={() => dispatch(setAssignedToMeFilter(!assignedToMe))}
-            className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shrink-0 transition-all cursor-pointer border select-none active:scale-95 ${
-              assignedToMe
-                ? "bg-[#2F5DFF] text-white border-[#2F5DFF]"
-                : "bg-white text-[#63656F] border-line hover:border-[#D8D8D2]"
-            }`}
-          >
-            Assigned to me
-          </button>
-        )}
-      </div>
+        <div className="flex w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1 md:w-auto">
+          {!hideStatus &&
+            STATUS_TABS.map((tab) => {
+              const isActive = statusFilter === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => dispatch(setStatusFilter(tab.value))}
+                  className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer select-none active:scale-[0.98] sm:px-3.5 sm:text-xs md:flex-none ${
+                    isActive
+                      ? "bg-brand-600 text-white shadow-xs"
+                      : "text-ink-600 hover:bg-canvas hover:text-ink-900"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          {currentWorkspace && (
+            <button
+              type="button"
+              onClick={() => dispatch(setAssignedToMeFilter(!assignedToMe))}
+              className={`shrink-0 rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer select-none active:scale-95 sm:px-3.5 sm:text-xs ${
+                assignedToMe
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-line bg-surface text-ink-600 hover:border-ink-400/50 hover:text-ink-900"
+              }`}
+            >
+              Assigned to me
+            </button>
+          )}
+        </div>
       )}
 
-      {/* Category Pills (Touch-Friendly Horizontal Scroll) */}
-      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scroll-smooth [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
-        {/* All Tags Pill */}
+      {/* Category Pills */}
+      <div className="flex w-full items-center gap-1.5 overflow-x-auto pb-1 scroll-smooth [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden sm:gap-2 md:w-auto md:pb-0">
         <button
           type="button"
           onClick={() => dispatch(setSelectedCategory("All"))}
-          className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shrink-0 transition-all cursor-pointer border select-none active:scale-95 ${
+          className={`shrink-0 rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer select-none active:scale-95 sm:px-3.5 sm:text-xs ${
             selectedCategory === "All"
-              ? "bg-[#17181D] text-white border-[#17181D] shadow-xs"
-              : "bg-white text-[#63656F] border-line hover:border-[#D8D8D2] hover:bg-[#F7F7F5]"
+              ? "border-ink-900 bg-ink-900 text-surface shadow-xs"
+              : "border-line bg-surface text-ink-600 hover:bg-canvas hover:text-ink-900"
           }`}
         >
           All Tags
         </button>
 
-        {/* Dynamic Category Pills */}
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat._id;
           return (
@@ -83,42 +82,29 @@ export default function FilterBar({ onOpenCategoryModal, hideStatus = false }) {
               type="button"
               onClick={() => dispatch(setSelectedCategory(cat._id))}
               style={{
-                backgroundColor: isSelected ? cat.color : `${cat.color}12`,
+                backgroundColor: isSelected ? cat.color : `${cat.color}18`,
                 color: isSelected ? "#FFFFFF" : cat.color,
-                borderColor: isSelected ? cat.color : `${cat.color}35`,
+                borderColor: isSelected ? cat.color : `${cat.color}40`,
               }}
-              className="px-3 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold shrink-0 transition-all border flex items-center gap-1.5 cursor-pointer select-none active:scale-95"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer select-none active:scale-95 sm:px-3.5 sm:text-xs"
             >
               <span
-                className="w-1.5 h-1.5 rounded-full shrink-0"
+                className="h-1.5 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: isSelected ? "#FFFFFF" : cat.color }}
               />
-              <span className="truncate max-w-25 sm:max-w-35">{cat.name}</span>
+              <span className="max-w-28 truncate sm:max-w-36">{cat.name}</span>
             </button>
           );
         })}
 
-        {/* Add Category Button */}
         <button
           type="button"
           onClick={onOpenCategoryModal}
-          className="p-1.5 sm:p-2 rounded-lg bg-white border border-line text-ink-400 hover:text-brand-600 hover:border-brand-600/40 hover:bg-[#F7F7F5] transition shrink-0 cursor-pointer active:scale-95"
+          className="shrink-0 rounded-lg border border-line bg-surface p-1.5 text-ink-400 transition hover:border-brand-600/40 hover:bg-canvas hover:text-brand-600 active:scale-95 sm:p-2 cursor-pointer"
           title="Create custom category tag"
           aria-label="Add Category"
         >
-          <svg
-            className="w-3.5 h-3.5 sm:w-4 sm:h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2.5"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
+          <Plus size={15} />
         </button>
       </div>
     </div>

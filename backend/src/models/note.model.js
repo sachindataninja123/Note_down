@@ -17,6 +17,29 @@ export const normalizeTags = (rawTags) => {
   return normalized;
 };
 
+const subtopicSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "Subtopic title is required"],
+      trim: true,
+      maxlength: [200, "Subtopic title cannot exceed 200 characters"],
+    },
+    content: {
+      type: String,
+      default: "",
+      maxlength: [100000, "Subtopic content is too large"],
+    },
+    revised: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
 const noteSchema = new mongoose.Schema(
   {
     title: {
@@ -29,6 +52,10 @@ const noteSchema = new mongoose.Schema(
       type: String,
       default: "",
       maxlength: [400000, "Note content is too large"],
+    },
+    subtopics: {
+      type: [subtopicSchema],
+      default: [],
     },
     tags: {
       type: [String],
@@ -77,18 +104,21 @@ const noteSchema = new mongoose.Schema(
   },
 );
 
-noteSchema.index({
-  owner: 1,
-  workspace: 1,
-  isArchived: 1,
-  isPinned: -1,
-  updatedAt: -1,
-});
+noteSchema.index({ owner: 1, workspace: 1, isArchived: 1, isPinned: -1, updatedAt: -1 });
 noteSchema.index({ workspace: 1, isArchived: 1, isPinned: -1, updatedAt: -1 });
 noteSchema.index({ owner: 1, tags: 1 });
 noteSchema.index(
-  { title: "text", content: "text", tags: "text" },
-  { weights: { title: 10, tags: 5, content: 1 }, name: "note_text_search" },
+  {
+    title: "text",
+    content: "text",
+    tags: "text",
+    "subtopics.title": "text",
+    "subtopics.content": "text",
+  },
+  {
+    weights: { title: 10, "subtopics.title": 7, tags: 5, content: 1, "subtopics.content": 1 },
+    name: "note_text_search",
+  },
 );
 
 const Note = mongoose.model("Note", noteSchema);

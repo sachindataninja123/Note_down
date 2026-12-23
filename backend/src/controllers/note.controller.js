@@ -99,11 +99,32 @@ const toExcerpt = (content = "", maxLen = 200) => {
   return `${plain.slice(0, maxLen).trimEnd()}...`;
 };
 
+const sanitizeSubtopics = (rawSubtopics) => {
+  if (rawSubtopics === undefined) return undefined;
+  if (!Array.isArray(rawSubtopics)) {
+    throw new ApiError(400, "subtopics must be an array");
+  }
+  const cleaned = [];
+  for (const item of rawSubtopics) {
+    if (!item || typeof item.title !== "string" || !item.title.trim()) {
+      throw new ApiError(400, "Each subtopic must have a non-empty title");
+    }
+    cleaned.push({
+      ...(item._id && mongoose.isValidObjectId(item._id) ? { _id: item._id } : {}),
+      title: item.title.trim(),
+      content: typeof item.content === "string" ? item.content : "",
+      revised: Boolean(item.revised),
+    });
+  }
+  return cleaned;
+};
+
 // POST /api/v1/notes
 export const createNote = asyncHandler(async (req, res) => {
   const {
     title,
     content,
+    subtopics,
     tags,
     category,
     workspace,
@@ -137,10 +158,12 @@ export const createNote = asyncHandler(async (req, res) => {
     workspaceId,
     req.user._id,
   );
+  const validSubtopics = sanitizeSubtopics(subtopics);
 
   const note = await Note.create({
     title: title.trim(),
     content: content ?? "",
+    subtopics: validSubtopics ?? [],
     tags: normalizeTags(tags),
     category: validCategory,
     workspace: workspaceId,
@@ -202,6 +225,8 @@ export const getAllNotes = asyncHandler(async (req, res) => {
       { title: { $regex: escaped, $options: "i" } },
       { content: { $regex: escaped, $options: "i" } },
       { tags: { $regex: escaped, $options: "i" } },
+      { "subtopics.title": { $regex: escaped, $options: "i" } },
+      { "subtopics.content": { $regex: escaped, $options: "i" } },
     ];
   }
 
@@ -302,6 +327,7 @@ export const updateNote = asyncHandler(async (req, res) => {
   const {
     title,
     content,
+    subtopics,
     tags,
     category,
     isPinned,
@@ -326,6 +352,10 @@ export const updateNote = asyncHandler(async (req, res) => {
       throw new ApiError(400, "Note content must be a string");
     }
     note.content = content;
+  }
+
+  if (subtopics !== undefined) {
+    note.subtopics = sanitizeSubtopics(subtopics);
   }
 
   if (tags !== undefined) {
@@ -452,4 +482,141 @@ export const deleteNote = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, { noteId: note._id }, "Note deleted successfully"));
+});
+
+// POST /api/v1/notes/:id/subtopics (supports single { title, content } or bulk { items: [...] })
+export const addSubtopic = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { title, content, items } = req.body || {};
+
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid Note ID");
+
+  const note = await getAccessibleNote(id, req.user);
+  if (!note) throw new ApiError(404, "Note not found");
+
+  const incoming = Array.isArray(items)
+    ? items
+    : title !== undefined
+      ? [{ title, content }]
+      : [];
+
+  if (incoming.length === 0) {
+    throw new ApiError(400, "Provide a subtopic title or items array");
+  }
+
+  const parsed = sanitizeSubtopics(incoming);
+  note.subtopics.push(...parsed);
+  note.lastEditedBy = req.user._id;
+  await note.save();
+
+  await invalidateNoteCache(scopeFromNote(note));
+  emitNoteEvent(req, note, "note:upserted");
+  await note.populate(NOTE_POPULATE);
+
+  return res
+    .status(201)
+    .json(
+      new ApiResponse(
+        201,
+        note,
+        parsed.length > 1 ? "Subtopics added" : "Subtopic added",
+      ),
+    );
+});
+
+// PUT /api/v1/notes/:id/subtopics/:subtopicId
+export const updateSubtopic = asyncHandler(async (req, res) => {
+  const { id, subtopicId } = req.params;
+  const { title, content, revised } = req.body || {};
+
+  if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(subtopicId)) {
+    throw new ApiError(400, "Invalid ID");
+  }
+
+  const note = await getAccessibleNote(id, req.user);
+  if (!note) throw new ApiError(404, "Note not found");
+
+  const subtopic = note.subtopics.id(subtopicId);
+  if (!subtopic) throw new ApiError(404, "Subtopic not found");
+
+  if (title !== undefined) {
+    if (typeof title !== "string" || !title.trim()) {
+      throw new ApiError(400, "Subtopic title cannot be empty");
+    }
+    subtopic.title = title.trim();
+  }
+  if (content !== undefined) {
+    if (typeof content !== "string") {
+      throw new ApiError(400, "Subtopic content must be a string");
+    }
+    subtopic.content = content;
+  }
+  if (revised !== undefined) {
+    subtopic.revised = Boolean(revised);
+  }
+
+  note.lastEditedBy = req.user._id;
+  await note.save();
+
+  await invalidateNoteCache(scopeFromNote(note));
+  emitNoteEvent(req, note, "note:upserted");
+  await note.populate(NOTE_POPULATE);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, note, "Subtopic updated successfully"));
+});
+
+// PATCH /api/v1/notes/:id/subtopics/:subtopicId/toggle
+export const toggleSubtopicRevised = asyncHandler(async (req, res) => {
+  const { id, subtopicId } = req.params;
+
+  if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(subtopicId)) {
+    throw new ApiError(400, "Invalid ID");
+  }
+
+  const note = await getAccessibleNote(id, req.user);
+  if (!note) throw new ApiError(404, "Note not found");
+
+  const subtopic = note.subtopics.id(subtopicId);
+  if (!subtopic) throw new ApiError(404, "Subtopic not found");
+
+  subtopic.revised = !subtopic.revised;
+  note.lastEditedBy = req.user._id;
+  await note.save();
+
+  await invalidateNoteCache(scopeFromNote(note));
+  emitNoteEvent(req, note, "note:upserted");
+  await note.populate(NOTE_POPULATE);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, note, "Subtopic revision status updated"));
+});
+
+// DELETE /api/v1/notes/:id/subtopics/:subtopicId
+export const deleteSubtopic = asyncHandler(async (req, res) => {
+  const { id, subtopicId } = req.params;
+
+  if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(subtopicId)) {
+    throw new ApiError(400, "Invalid ID");
+  }
+
+  const note = await getAccessibleNote(id, req.user);
+  if (!note) throw new ApiError(404, "Note not found");
+
+  const subtopic = note.subtopics.id(subtopicId);
+  if (!subtopic) throw new ApiError(404, "Subtopic not found");
+
+  subtopic.deleteOne();
+  note.lastEditedBy = req.user._id;
+  await note.save();
+
+  await invalidateNoteCache(scopeFromNote(note));
+  emitNoteEvent(req, note, "note:upserted");
+  await note.populate(NOTE_POPULATE);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, note, "Subtopic deleted successfully"));
 });

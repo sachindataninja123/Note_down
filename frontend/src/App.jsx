@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
@@ -17,6 +17,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import InviteAccept from "./pages/InviteAccept";
 import Activity from "./pages/Activity";
 import Analytics from "./pages/Analytics";
+import Notes from "./pages/Notes";
 import RealtimeBridge from "./components/RealtimeBridge";
 
 export default function App() {
@@ -95,6 +96,15 @@ export default function App() {
           }
         />
 
+        <Route
+          path="/notes"
+          element={
+            <ProtectedRoute>
+              <Notes />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -102,6 +112,11 @@ export default function App() {
         position="top-right"
         toastOptions={{
           duration: 3000,
+          style: {
+            background: "var(--color-surface)",
+            color: "var(--color-ink-900)",
+            border: "1px solid var(--color-line)",
+          },
         }}
       />
     </>

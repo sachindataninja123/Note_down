@@ -59,6 +59,11 @@ const changePassword = async ({ oldPassword, newPassword }) => {
   return response.data;
 };
 
+const deleteAccount = async (password) => {
+  const response = await api.delete("/auth/account", { data: { password } });
+  return response.data;
+};
+
 const authService = {
   register,
   login,
@@ -70,6 +75,7 @@ const authService = {
   verifyOtp,
   resetPassword,
   changePassword,
+  deleteAccount,
 };
 
 export default authService;

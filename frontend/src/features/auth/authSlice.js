@@ -160,6 +160,22 @@ export const changePassword = createAsyncThunk(
   },
 );
 
+// 9. Delete Account (Cascades all user data)
+export const deleteAccount = createAsyncThunk(
+  "auth/deleteAccount",
+  async (password, thunkAPI) => {
+    try {
+      return await authService.deleteAccount(password);
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to delete account";
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
 export const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -366,6 +382,16 @@ export const authSlice = createSlice({
         state.isLoading = false;
         state.isError = true;
         state.message = action.payload;
+      })
+
+      // Delete Account
+      .addCase(deleteAccount.fulfilled, (state) => {
+        state.user = null;
+        state.isAuthenticated = false;
+        state.isLoading = false;
+        state.isSuccess = false;
+        state.isError = false;
+        state.message = "";
       });
   },
 });

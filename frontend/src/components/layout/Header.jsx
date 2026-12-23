@@ -7,6 +7,7 @@ import { setSearchQuery } from "../../features/tasks/taskSlice";
 import { logout } from "../../features/auth/authSlice";
 import NotificationDropdown from "../dashboard/NotificationDropdown";
 import LiveStatus from "./LiveStatus";
+import ThemeToggle from "../ThemeToggle";
 import Button from "../ui/Button";
 
 const SEARCH_DEBOUNCE_MS = 400;
@@ -132,37 +133,29 @@ export default function Header({
           </Button>
         )}
 
+        <ThemeToggle />
         <LiveStatus />
         <NotificationDropdown />
 
         <div ref={profileRef} className="relative">
-          {user?.profilePic?.url ? (
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              aria-label="Account menu"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-brand-600 to-brand-500 text-[11px] font-bold text-white cursor-pointer"
-            >
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label="Account menu"
+            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-linear-to-br from-brand-600 to-brand-500 text-[11px] font-bold text-white cursor-pointer"
+          >
+            {user?.profilePic?.url ? (
               <img
                 src={user.profilePic.url}
                 alt="Profile"
-                className="h-full w-full object-cover rounded-full"
+                className="h-full w-full object-cover"
               />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              aria-label="Account menu"
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-brand-600 to-brand-500 text-[11px] font-bold text-white cursor-pointer"
-            >
-              {initials}
-            </button>
-          )}
+            ) : (
+              initials
+            )}
+          </button>
 
           {menuOpen && (
             <div

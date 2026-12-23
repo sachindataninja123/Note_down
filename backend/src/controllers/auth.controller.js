@@ -576,3 +576,37 @@ export const deleteProfileImage = asyncHandler(async (req, res) => {
       new ApiResponse(200, updatedUser, "Profile image deleted successfully"),
     );
 });
+
+export const deleteAccount = asyncHandler(async (req, res) => {
+  const { password } = req.body || {};
+
+  if (!password) {
+    throw new ApiError(400, "Password is required to delete your account");
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  const isPasswordValid = await user.comparePassword(password);
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Incorrect password");
+  }
+
+  await User.findByIdAndDelete(user._id);
+
+  res
+    .clearCookie("accessToken", getCookieOptions())
+    .clearCookie("refreshToken", getCookieOptions());
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        {},
+        "Account and all associated data deleted successfully",
+      ),
+    );
+});

@@ -356,7 +356,7 @@ export default function TaskDrawer({ taskId, onClose, onEdit, onRequestDelete })
             )}
           </Section>
 
-          <div className="border-t border-line bg-[#FAFAF8] px-5 py-4">
+          <div className="border-t border-line bg-subtle px-5 py-4">
             <TaskComments taskId={taskId} />
           </div>
 
