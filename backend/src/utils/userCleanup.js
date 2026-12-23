@@ -20,7 +20,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const destroyCloudinaryIds = async (publicIds = []) => {
+export const destroyCloudinaryIds = async (publicIds = []) => {
   const unique = [...new Set(publicIds.filter(Boolean))];
   if (unique.length === 0) return;
 
@@ -33,7 +33,7 @@ const destroyCloudinaryIds = async (publicIds = []) => {
   );
 };
 
-const collectAttachmentIds = (tasks = []) =>
+export const collectAttachmentIds = (tasks = []) =>
   tasks.flatMap((t) => (t.attachments || []).map((a) => a.publicId)).filter(Boolean);
 
 /**

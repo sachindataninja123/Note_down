@@ -24,6 +24,10 @@ export const setTheme = (next) => {
   if (typeof document !== "undefined") {
     document.documentElement.classList.toggle("dark", normalized === "dark");
     document.documentElement.style.colorScheme = normalized;
+    const meta = document.getElementById("theme-color-meta");
+    if (meta) {
+      meta.setAttribute("content", normalized === "dark" ? "#12141d" : "#ffffff");
+    }
   }
 
   try {

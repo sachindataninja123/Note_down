@@ -1,6 +1,6 @@
-# TaskPulse
+# TaskPulse (`Note_down`)
 
-TaskPulse is a full-stack task management app with support for personal tasks and shared team workspaces — subtasks, file attachments, member invites, and password reset, all built on the MERN stack.
+TaskPulse is a full-stack task management, real-time team collaboration, and topic-based study notes app built on the **MERN + Redis + Socket.IO** stack.
 
 🔗 **Live App:** [note-down-1-8smd.onrender.com](https://note-down-1-8smd.onrender.com/)
 📦 **Repository:** [github.com/sachindataninja123/Note_down](https://github.com/sachindataninja123/Note_down)
@@ -9,51 +9,55 @@ TaskPulse is a full-stack task management app with support for personal tasks an
 
 ## Features
 
-- **Authentication** — signup/login with JWT, OTP-based password reset via email
-- **Personal & Workspace tasks** — switch between your personal task list and shared team workspaces
-- **Workspaces** — create workspaces, invite members by email, manage roles (admin/member), remove members, delete workspaces
-- **Email invitations** — secure token-based invite links sent via transactional email
-- **Tasks** — title, description, category, priority, due date, completion status
-- **Subtasks** — add, toggle, and delete subtasks within a task, with optimistic UI updates
-- **Attachments** — upload and delete image attachments per task
-- **Filtering & search** — filter by status, category, "assigned to me", and search by keyword
-- **Comments** — per-task discussion thread
+- **Authentication & Account Management** — JWT cookie + refresh-token auth (`tokenVersion` revocation), OTP password reset via Gmail API, Cloudinary profile photos, and full cascade account deletion (`DELETE /api/v1/auth/account`)
+- **Personal & Shared Workspaces** — Switch between personal space and team workspaces, invite members by email, manage roles (`admin`/`member`), remove members, and delete workspaces
+- **Tasks, Kanban & Calendar** — List, Kanban board (`todo` → `in_progress` → `in_review` → `done`), and Month/Week Calendar views, plus task drawer, subtasks, image attachments (Cloudinary), comments with `@mentions`, and due-soon cron reminders
+- **Topic & Subtopic Notes** — Store study/revision topics (e.g. *Internet Fundamentals*) with numbered subtopics underneath, bulk-paste lists, Markdown details + code blocks, and revision tracking
+- **Real-Time Collaboration** — Live task, comment, note, workspace, and notification updates via Socket.IO rooms
+- **Analytics & Activity Feed** — 7/30/90-day task metrics and cursor-paginated activity timelines
+- **Light & Dark Themes** — Switchable White (Light) and Dark mode persisted in `localStorage`
 
 ## Tech Stack
 
 **Frontend**
-- React + Vite
-- Redux Toolkit for state management
-- Tailwind CSS
-- React Hot Toast for notifications
-- Axios
+- React 19 + Vite + React Router v7
+- Redux Toolkit
+- Tailwind CSS v4
+- Socket.IO Client, Axios, Lucide Icons, React Hot Toast
 
 **Backend**
-- Node.js + Express
-- MongoDB with Mongoose
-- JWT authentication
-- Brevo (transactional email API) for OTPs and invites
-
-**Deployment**
-- Render (both frontend and backend)
+- Node.js + Express 5
+- MongoDB + Mongoose (with cascade cleanup hooks on user deletion)
+- Redis (`ioredis`) for query caching & rate limiting (`express-rate-limit` + `rate-limit-redis`)
+- Socket.IO, `node-cron`, Cloudinary, Multer, Gmail API (`googleapis`)
 
 ## Project Structure
 
-```
-taskpulse/
-├── client/                 # React frontend
+```text
+Note_down/
+├── backend/
 │   ├── src/
-│   │   ├── features/       # Redux slices (tasks, workspaces, auth, categories)
-│   │   ├── components/     # UI components
-│   │   ├── api/            # Axios instance & config
-│   │   └── ...
-│   └── ...
-├── server/                 # Express backend
-│   ├── controllers/
-│   ├── models/             # Mongoose schemas (Task, Workspace, User, Invitation)
-│   ├── routes/
-│   ├── utils/               # Email sending, helpers
-│   └── ...
+│   │   ├── config/          # Redis & Gmail OAuth clients
+│   │   ├── controllers/     # Auth, Tasks, Notes, Workspaces, Analytics, Activity, etc.
+│   │   ├── cron/            # Hourly due-soon notification job
+│   │   ├── middlewares/     # JWT auth, Multer, Redis rate limiters
+│   │   ├── models/          # Mongoose schemas
+│   │   ├── routes/          # Express /api/v1/* routers
+│   │   ├── scripts/         # Admin CLI scripts (e.g. deleteUser.js)
+│   │   ├── socket/          # Socket.IO auth & room handlers
+│   │   └── utils/           # Caches, cascade cleanup, email, realtime helpers
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── api/             # Axios instance & token refresh interceptor
+│   │   ├── app/             # Redux store
+│   │   ├── components/      # Dashboard, Kanban, Calendar, Notes, UI & Layout
+│   │   ├── features/        # Redux slices & API services
+│   │   ├── hooks/           # Analytics & Activity feed hooks
+│   │   ├── pages/           # Dashboard, Notes, Analytics, Activity, Profile, Auth
+│   │   └── utils/           # Theme, dates, activity text helpers
+│   └── package.json
+├── docker-compose.yml       # Local Redis 7 dev container
 └── README.md
 ```
 
@@ -62,64 +66,42 @@ taskpulse/
 ### Prerequisites
 - Node.js 18+
 - MongoDB (local or Atlas)
-- A [Brevo](https://www.brevo.com/) account with a verified sender for transactional email
+- Redis (via `docker compose up -d` or hosted Redis)
+- Gmail API OAuth credentials & Cloudinary credentials
 
-### 1. Clone the repo
+### 1. Start Redis
 ```bash
-git clone https://github.com/sachindataninja123/Note_down.git
-cd Note_down
+docker compose up -d
 ```
 
 ### 2. Backend setup
 ```bash
-cd server
+cd backend
 npm install
-```
-
-Create a `.env` file in `server/`:
-```env
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-RESET_TOKEN_SECRET=your_reset_token_secret
-BREVO_API_KEY=your_brevo_api_key
-EMAIL_FROM=TaskPulse <your-verified-sender@example.com>
-CLIENT_URL=http://localhost:5173
-OTP_EXPIRY_MINUTES=10
-```
-
-```bash
 npm run dev
 ```
+
+Configure `backend/.env` with your `PORT`, `MONGODB_URI`, `REDIS_URL`, `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `RESET_TOKEN_SECRET`, `CORS_ORIGIN`, `CLIENT_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GMAIL_USER`, `GMAIL_REFRESH_TOKEN`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
 
 ### 3. Frontend setup
 ```bash
-cd client
+cd frontend
 npm install
-```
-
-Create a `.env` file in `client/`:
-```env
-VITE_API_BASE_URL=http://localhost:5000/api/v1
-```
-
-```bash
 npm run dev
 ```
 
-The app should now be running at `http://localhost:5173`, connected to the API at `http://localhost:5000`.
+Configure `frontend/.env`:
+```env
+VITE_BACKEND_URL=http://localhost:5000/api/v1
+```
 
-## Deployment Notes
+## Admin CLI: Delete User & All Related Data
 
-- If deploying the frontend as a **static site** (e.g. on Render), add a rewrite rule (`/*` → `/index.html`) so client-side routes like `/invite/:token` don't 404 on direct load.
-- Brevo may block API calls from unrecognized IPs by default — either authorize your deployment's outbound IP or disable IP authorization for API keys in Brevo's Security settings, since Render's IP may change across deploys.
-
-## Roadmap
-
-- [ ] Real-time updates via WebSockets
-- [ ] Task activity log
-- [ ] Custom domain email sending (SPF/DKIM) for improved deliverability
-- [ ] Mobile-responsive polish
+Because MongoDB does not cascade-delete across collections on raw DB edits, delete users via the app (`Settings → Delete Account`) or run:
+```bash
+cd backend
+node src/scripts/deleteUser.js <user-email-or-id>
+```
 
 ## License
 

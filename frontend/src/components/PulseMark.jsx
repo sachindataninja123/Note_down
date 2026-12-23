@@ -1,5 +1,3 @@
-import React from "react";
-
 /**
  * The "Pulse" in TaskPulse — a heartbeat line used two places:
  *  - small + static next to the wordmark (variant="brand")

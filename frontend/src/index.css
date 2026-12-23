@@ -74,6 +74,8 @@ html.dark {
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink-900);
+    overscroll-behavior-y: contain;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   :focus-visible {

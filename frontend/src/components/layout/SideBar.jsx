@@ -2,6 +2,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { LayoutDashboard, BarChart3, History, NotebookPen, Settings, Plus, User, X } from "lucide-react";
 import { setCurrentWorkspace } from "../../features/workspaces/workspaceSlice";
+import InstallPwaPrompt from "../InstallPwaPrompt";
 
 // Only pages that really exist belong here. Add My Tasks / Calendar /
 // Analytics / Activity entries in the phase that builds each page.
@@ -119,6 +120,7 @@ export default function SideBar({ onManageWorkspaces, onNavigate, onClose }) {
           </div>
         </div>
       </nav>
+      <InstallPwaPrompt />
     </div>
   );
 }

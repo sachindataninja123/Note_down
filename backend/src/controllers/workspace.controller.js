@@ -2,7 +2,14 @@ import mongoose from "mongoose";
 import Workspace from "../models/workspace.model.js";
 import Task from "../models/task.model.js";
 import Note from "../models/note.model.js";
+import Comment from "../models/comment.model.js";
+import Invitation from "../models/invitation.model.js";
 import { invalidateNoteCache, buildNoteScope } from "../utils/noteCache.js";
+import { buildScope, invalidateTaskCache } from "../utils/taskCache.js";
+import {
+  collectAttachmentIds,
+  destroyCloudinaryIds,
+} from "../utils/userCleanup.js";
 import { ejectFromWorkspace, emitWorkspaceChanged } from "../utils/realtime.js";
 import Notification from "../models/notification.model.js";
 import User from "../models/user.model.js";
@@ -84,14 +91,28 @@ export const deleteWorkspace = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Only the workspace owner can delete this workspace");
   }
 
-  const workspaceTasks = await Task.find({ workspace: id }, "_id");
+  const workspaceTasks = await Task.find({ workspace: id })
+    .select("_id attachments")
+    .lean();
   const taskIds = workspaceTasks.map((t) => t._id);
 
-  await Notification.deleteMany({ task: { $in: taskIds } });
-  await Task.deleteMany({ workspace: id });
-  await Note.deleteMany({ workspace: id });
+  await Promise.all([
+    destroyCloudinaryIds(collectAttachmentIds(workspaceTasks)),
+    taskIds.length > 0
+      ? Notification.deleteMany({ task: { $in: taskIds } })
+      : Promise.resolve(),
+    taskIds.length > 0
+      ? Comment.deleteMany({ task: { $in: taskIds } })
+      : Promise.resolve(),
+    Invitation.deleteMany({ workspace: id }),
+    Task.deleteMany({ workspace: id }),
+    Note.deleteMany({ workspace: id }),
+  ]);
   await Workspace.findByIdAndDelete(id);
-  await invalidateNoteCache(buildNoteScope({ workspaceId: id }));
+  await Promise.all([
+    invalidateTaskCache(buildScope({ workspaceId: id })),
+    invalidateNoteCache(buildNoteScope({ workspaceId: id })),
+  ]);
 
   // The workspace's feed can't be read by anyone once it is gone, so drop it,
   // and leave a single personal-scope record for the person who deleted it.

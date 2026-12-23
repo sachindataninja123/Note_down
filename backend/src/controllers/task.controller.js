@@ -1,7 +1,13 @@
 import mongoose from "mongoose";
 import Task from "../models/task.model.js";
 import Note from "../models/note.model.js";
+import Comment from "../models/comment.model.js";
+import Notification from "../models/notification.model.js";
 import { invalidateNoteCache, buildNoteScope } from "../utils/noteCache.js";
+import {
+  collectAttachmentIds,
+  destroyCloudinaryIds,
+} from "../utils/userCleanup.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -363,11 +369,13 @@ export const deleteTask = asyncHandler(async (req, res) => {
     throw new ApiError(403, "This is not your task");
   }
 
+  await Promise.all([
+    destroyCloudinaryIds(collectAttachmentIds([task])),
+    Comment.deleteMany({ task: id }),
+    Notification.deleteMany({ task: id }),
+    Note.updateMany({ linkedTasks: id }, { $pull: { linkedTasks: id } }),
+  ]);
   await Task.findByIdAndDelete(id);
-  await Note.updateMany(
-    { linkedTasks: id },
-    { $pull: { linkedTasks: id } },
-  );
   await invalidateNoteCache(
     buildNoteScope({ userId: task.owner, workspaceId: task.workspace }),
   );
