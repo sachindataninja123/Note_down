@@ -60,9 +60,20 @@ export default function Analytics() {
   let body;
   if (isInitialLoading && !error) {
     body = (
-      <p className="py-24 text-center text-sm text-ink-400" role="status">
-        Loading analytics…
-      </p>
+      <div className="space-y-4" role="status" aria-label="Loading analytics">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-24 animate-pulse rounded-2xl border border-line bg-surface"
+            />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="h-64 animate-pulse rounded-2xl border border-line bg-surface" />
+          <div className="h-64 animate-pulse rounded-2xl border border-line bg-surface" />
+        </div>
+      </div>
     );
   } else if (error && !data) {
     body = (

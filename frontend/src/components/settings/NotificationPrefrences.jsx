@@ -46,7 +46,7 @@ export default function NotificationPreferences() {
   return (
     <section
       aria-labelledby="notif-prefs-title"
-      className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-[0_2px_12px_rgba(0,0,0,0.02)]"
+      className="bg-surface rounded-3xl border border-line p-6 sm:p-8 shadow-card"
     >
       <h2 id="notif-prefs-title" className="text-sm font-bold text-ink-900">
         Notifications

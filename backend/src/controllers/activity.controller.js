@@ -36,7 +36,7 @@ const runFeedQuery = async (filter, { limit, before }) => {
   const rows = await Activity.find(query)
     .sort({ _id: -1 })
     .limit(limit + 1)
-    .populate("actor", "name avatar") // never expose email here
+    .populate("actor", "name profilePic.url") 
     .lean();
 
   const hasMore = rows.length > limit;

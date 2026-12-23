@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { cleanupUserResources } from "../utils/userCleanup.js";
 
 const userSchema = new mongoose.Schema(
   {
@@ -78,6 +79,27 @@ userSchema.pre("save", async function () {
 userSchema.methods.comparePassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
+
+// Cascade-clean all user-owned data whenever deleted via Mongoose.
+userSchema.pre("findOneAndDelete", async function () {
+  const user = await this.model
+    .findOne(this.getFilter())
+    .select("_id email profilePic")
+    .lean();
+  if (user) await cleanupUserResources(user);
+});
+
+userSchema.pre("deleteOne", { document: true, query: false }, async function () {
+  await cleanupUserResources(this);
+});
+
+userSchema.pre("deleteOne", { document: false, query: true }, async function () {
+  const user = await this.model
+    .findOne(this.getFilter())
+    .select("_id email profilePic")
+    .lean();
+  if (user) await cleanupUserResources(user);
+});
 
 const User = mongoose.model("User", userSchema);
 

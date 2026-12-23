@@ -2,15 +2,19 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { fetchTasks, removeTask, setViewMode } from "../features/tasks/taskSlice";
+import {
+  fetchTasks,
+  removeTask,
+  setSearchQuery,
+  setViewMode,
+} from "../features/tasks/taskSlice";
 import { getTaskStatus } from "../features/tasks/taskStatus";
 import { fetchCategories } from "../features/categories/categorySlice";
 
 import AppShell from "../components/layout/AppShell";
 import EmptyState from "../components/ui/EmptyState";
 import Button from "../components/ui/Button";
-import { ClipboardList, Plus } from "lucide-react";
-import PulseMark from "../components/PulseMark";
+import { ClipboardList, Plus, Search } from "lucide-react";
 import StatsGrid from "../components/dashboard/StatsGrid";
 import FilterBar from "../components/dashboard/FilterBar";
 import KanbanBoard from "../components/dashboard/KanbanBoard";
@@ -37,6 +41,16 @@ export default function Dashboard() {
   const [editingTask, setEditingTask] = useState(null);
   const [deleteTaskTarget, setDeleteTaskTarget] = useState(null);
   const [openTaskId, setOpenTaskId] = useState(null);
+  const [mobileSearch, setMobileSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (mobileSearch !== searchQuery) {
+        dispatch(setSearchQuery(mobileSearch));
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [mobileSearch, searchQuery, dispatch]);
   // `?task=<id>` comes from clicking a notification. The drawer opens as soon
   // as that task is in the loaded list (it may first need its workspace's
   // tasks to load); derived, so no state is set in an effect.
@@ -170,6 +184,23 @@ export default function Dashboard() {
         />
       </div>
 
+        {/* Mobile task search (header search is hidden below md) */}
+        <div className="relative mb-3 md:hidden">
+          <Search
+            size={15}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+          />
+          <input
+            type="search"
+            aria-label="Search tasks"
+            placeholder="Search tasks…"
+            value={mobileSearch}
+            onChange={(e) => setMobileSearch(e.target.value)}
+            className="h-10 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-xs text-ink-900 placeholder:text-ink-400 focus:border-brand-600 focus:outline-none"
+          />
+        </div>
+
         <StatsGrid stats={stats} />
         <FilterBar
           onOpenCategoryModal={() => setIsCategoryModalOpen(true)}
@@ -177,11 +208,16 @@ export default function Dashboard() {
         />
 
         {isLoading && tasks.length === 0 ? (
-          <div className="py-28 flex flex-col items-center gap-3">
-            <PulseMark variant="loading" className="w-32 h-7" />
-            <p className="text-xs text-ink-400 font-medium">
-              Loading your tasks…
-            </p>
+          <div className="space-y-3" aria-label="Loading tasks">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-20 animate-pulse rounded-2xl border border-line bg-surface p-4"
+              >
+                <div className="h-3.5 w-1/3 rounded bg-canvas" />
+                <div className="mt-3 h-3 w-1/2 rounded bg-canvas" />
+              </div>
+            ))}
           </div>
         ) : viewMode === "calendar" ? (
           <CalendarView

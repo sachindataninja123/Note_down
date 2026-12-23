@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { editTask, assignTask } from "../../features/tasks/taskSlice";
 import { TASK_STATUSES, getTaskStatus } from "../../features/tasks/taskStatus";
 import Modal, { ModalHeader } from "../Modal";
+import Button from "../ui/Button";
 
 const inputClass =
-  "w-full bg-[#FAFAF8] border border-[#ECECE6] rounded-xl px-3.5 py-2.5 text-[13px] text-[#14151A] outline-none focus:border-[#2F5DFF] focus:bg-white focus:ring-2 focus:ring-[#2F5DFF]/10 transition";
-const labelClass = "block text-[11px] font-semibold text-[#8B8D98] uppercase tracking-wide mb-1.5";
+  "w-full bg-subtle border border-line rounded-xl px-3.5 py-2.5 text-[13px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-brand-600 focus:bg-surface transition";
+const labelClass = "block text-[11px] font-semibold text-ink-400 uppercase tracking-wide mb-1.5";
 
 export default function EditTaskModal({ isOpen, task, onClose }) {
   const dispatch = useDispatch();
@@ -212,13 +213,13 @@ export default function EditTaskModal({ isOpen, task, onClose }) {
                     onClick={() => toggleAssignee(memberId)}
                     className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer select-none active:scale-95 ${
                       isSelected
-                        ? "bg-[#2F5DFF] text-white border-[#2F5DFF]"
-                        : "bg-[#FAFAF8] text-[#63656F] border-line hover:border-[#D8D8D2]"
+                        ? "bg-brand-600 text-white border-brand-600"
+                        : "bg-subtle text-ink-600 border-line hover:border-ink-400/50"
                     }`}
                   >
                     <span
                       className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold shrink-0 ${
-                        isSelected ? "bg-white/20 text-white" : "bg-line text-[#63656F]"
+                        isSelected ? "bg-white/20 text-white" : "bg-line text-ink-600"
                       }`}
                     >
                       {memberName[0]?.toUpperCase()}
@@ -229,26 +230,18 @@ export default function EditTaskModal({ isOpen, task, onClose }) {
               })}
             </div>
             {(!taskWorkspace.members || taskWorkspace.members.length === 0) && (
-              <p className="text-[11px] text-[#B4B5BD]">No members in this workspace yet.</p>
+              <p className="text-[11px] text-ink-400">No members in this workspace yet.</p>
             )}
           </div>
         )}
 
         <div className="flex justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#63656F] bg-[#F2F2EE] hover:bg-line transition cursor-pointer"
-          >
+          <Button variant="secondary" size="sm" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-600 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? "Saving..." : "Update Task"}
-          </button>
+          </Button>
+          <Button type="submit" size="sm" loading={isSubmitting}>
+            Update Task
+          </Button>
         </div>
       </form>
     </Modal>

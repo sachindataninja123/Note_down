@@ -1,9 +1,9 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * TaskPulse design tokens (Phase 1).
- * Use these (bg-brand-600, text-ink-900, bg-surface, ...) in new components.
- * Existing components that use raw hex values keep working unchanged.
+ * TaskPulse design tokens (Light & Dark themes).
+ * Semantic variables flip cleanly when `.dark` is present on `<html>`.
  */
 @theme {
   --color-brand-50: #f2f0ff;
@@ -18,6 +18,7 @@
 
   --color-line: #ecece6;
   --color-canvas: #f6f7f9;
+  --color-subtle: #fafaf8;
   --color-surface: #ffffff;
 
   --color-success-50: #effaf3;
@@ -34,7 +35,49 @@
   --shadow-pop: 0 18px 50px rgba(20, 20, 30, 0.12);
 }
 
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --color-brand-50: rgba(102, 84, 232, 0.18);
+  --color-brand-100: rgba(102, 84, 232, 0.32);
+  --color-brand-500: #7e6ff2;
+  --color-brand-600: #6859ea;
+  --color-brand-700: #5546d8;
+
+  --color-ink-900: #f3f4f8;
+  --color-ink-600: #b5b8c8;
+  --color-ink-400: #7e8296;
+
+  --color-line: #262938;
+  --color-canvas: #0b0d14;
+  --color-subtle: #181b26;
+  --color-surface: #12141d;
+
+  --color-success-50: rgba(23, 138, 76, 0.18);
+  --color-success-600: #4ade80;
+  --color-warning-50: rgba(183, 121, 31, 0.18);
+  --color-warning-600: #fbbf24;
+  --color-danger-50: rgba(225, 74, 44, 0.18);
+  --color-danger-600: #fb7185;
+  --color-info-50: rgba(29, 111, 216, 0.18);
+  --color-info-600: #60a5fa;
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-pop: 0 20px 55px rgba(0, 0, 0, 0.55);
+}
+
 @layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-900);
+    overscroll-behavior-y: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
@@ -42,9 +85,7 @@
 }
 
 /*
- * Chart colours (Phase 5). Validated with the dataviz palette checker:
- * the status ramp is one hue, light -> dark, and its lightest step clears 2:1
- * on the chart surface. Light theme only, because the app has no dark theme.
+ * Chart colours (Phase 5).
  */
 .viz-root {
   --viz-surface: #fcfcfb;
@@ -59,4 +100,19 @@
   --viz-st-in_review: #1c5cab;
   --viz-st-done: #0d366b;
   --viz-critical: #d03b3b;
+}
+
+html.dark .viz-root {
+  --viz-surface: #12141d;
+  --viz-ink: #f3f4f8;
+  --viz-ink-2: #b5b8c8;
+  --viz-muted: #7e8296;
+  --viz-grid: #262938;
+  --viz-axis: #393e54;
+  --viz-series: #60a5fa;
+  --viz-st-todo: #93c5fd;
+  --viz-st-in_progress: #3b82f6;
+  --viz-st-in_review: #2563eb;
+  --viz-st-done: #1d4ed8;
+  --viz-critical: #fb7185;
 }

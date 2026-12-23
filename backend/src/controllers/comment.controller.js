@@ -54,7 +54,7 @@ export const addComment = asyncHandler(async (req, res) => {
     mentions,
   });
 
-  const populated = await comment.populate("author", "name email avatar");
+  const populated = await comment.populate("author", "name email profilePic.url");
   emitTaskEvent(req, task, "comment:changed");
 
   // No comment text in the log: the comment thread is the source of truth.
@@ -106,7 +106,7 @@ export const getComments = asyncHandler(async (req, res) => {
   if (!task) throw new ApiError(404, "Task not found");
 
   const comments = await Comment.find({ task: taskId })
-    .populate("author", "name email avatar")
+    .populate("author", "name email profilePic.url")
     .sort({ createdAt: 1 });
 
   return res

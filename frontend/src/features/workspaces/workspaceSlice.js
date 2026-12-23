@@ -134,7 +134,9 @@ export const workspaceSlice = createSlice({
           state.currentWorkspace = null;
           try {
             localStorage.removeItem("currentWorkspace");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .addCase(fetchWorkspaces.rejected, (state, action) => {
@@ -156,7 +158,9 @@ export const workspaceSlice = createSlice({
           state.currentWorkspace = null;
           try {
             localStorage.removeItem("currentWorkspace");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .addCase(inviteMember.fulfilled, () => {

@@ -27,6 +27,10 @@ export const isAuth = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, "Invalid Access Token: User no longer exists!");
   }
 
+  if (decoded.tokenVersion !== user.tokenVersion) {
+    throw new ApiError(401, "Session expired. Please log in again.");
+  }
+
   req.user = user;
   next();
 });

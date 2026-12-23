@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import {
@@ -6,13 +6,13 @@ import {
   inviteMember,
   deleteMember,
   removeWorkspace,
-  setCurrentWorkspace,
 } from "../../features/workspaces/workspaceSlice";
 import Modal, { ModalHeader } from "../Modal";
+import Button from "../ui/Button";
 
 const inputClass =
-  "w-full bg-[#FAFAF8] border border-[#ECECE6] rounded-xl px-3.5 py-2.5 text-[13px] text-[#14151A] outline-none focus:border-[#432DD7] focus:bg-white focus:ring-2 focus:ring-[#432DD7]/10 transition";
-const labelClass = "block text-[11px] font-semibold text-[#8B8D98] uppercase tracking-wide mb-1.5";
+  "w-full bg-subtle border border-line rounded-xl px-3.5 py-2.5 text-[13px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-brand-600 focus:bg-surface transition";
+const labelClass = "block text-[11px] font-semibold text-ink-400 uppercase tracking-wide mb-1.5";
 
 export default function WorkspaceModal({ isOpen, onClose }) {
   const dispatch = useDispatch();
@@ -145,12 +145,12 @@ export default function WorkspaceModal({ isOpen, onClose }) {
       <div className="px-6 pb-6 space-y-5">
         
         {/* Tab Controls */}
-        <div className="flex bg-[#FAFAF8] p-1 rounded-xl border border-[#ECECE6]">
+        <div className="flex bg-subtle p-1 rounded-xl border border-line">
           <button
             type="button"
             onClick={() => setActiveTab("create")}
             className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === "create" ? "bg-[#432DD7] text-white shadow-xs" : "text-[#63656F] hover:text-[#14151A]"
+              activeTab === "create" ? "bg-brand-600 text-white shadow-xs" : "text-ink-600 hover:text-ink-900"
             }`}
           >
             Create Workspace
@@ -165,7 +165,7 @@ export default function WorkspaceModal({ isOpen, onClose }) {
               setActiveTab("members");
             }}
             className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === "members" ? "bg-[#432DD7] text-white shadow-xs" : "text-[#63656F] hover:text-[#14151A]"
+              activeTab === "members" ? "bg-brand-600 text-white shadow-xs" : "text-ink-600 hover:text-ink-900"
             }`}
           >
             Manage Team
@@ -197,20 +197,12 @@ export default function WorkspaceModal({ isOpen, onClose }) {
               />
             </div>
             <div className="flex justify-end gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={resetAndClose}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#63656F] bg-[#F2F2EE] hover:bg-[#ECECE6] transition cursor-pointer"
-              >
+              <Button variant="secondary" size="sm" onClick={resetAndClose}>
                 Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#432DD7] hover:bg-[#3824C2] transition cursor-pointer disabled:opacity-50"
-              >
-                {isSubmitting ? "Creating..." : "Create Workspace"}
-              </button>
+              </Button>
+              <Button type="submit" size="sm" loading={isSubmitting}>
+                Create Workspace
+              </Button>
             </div>
           </form>
         )}
@@ -247,53 +239,50 @@ export default function WorkspaceModal({ isOpen, onClose }) {
                       placeholder="teammate@example.com"
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
-                      className="flex-1 bg-[#FAFAF8] border border-[#ECECE6] rounded-xl px-3 py-2 text-xs text-[#14151A] outline-none focus:border-[#432DD7] focus:bg-white"
+                      className="flex-1 bg-subtle border border-line rounded-xl px-3 py-2 text-xs text-ink-900 placeholder:text-ink-400 outline-none focus:border-brand-600 focus:bg-surface"
                     />
                     <select
                       value={inviteRole}
                       onChange={(e) => setInviteRole(e.target.value)}
-                      className="bg-[#FAFAF8] border border-[#ECECE6] rounded-xl px-2 py-2 text-xs text-[#14151A] outline-none"
+                      className="bg-subtle border border-line rounded-xl px-2 py-2 text-xs text-ink-900 outline-none"
                     >
                       <option value="member">Member</option>
                       <option value="admin">Admin</option>
                     </select>
-                    <button
-                      type="submit"
-                      className="bg-[#432DD7] hover:bg-[#3824C2] text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer shrink-0"
-                    >
+                    <Button type="submit" size="sm">
                       Invite
-                    </button>
+                    </Button>
                   </form>
                 )}
 
                 {/* Member List */}
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  <span className="text-[11px] font-semibold text-[#8B8D98] uppercase tracking-wide block">
+                  <span className="text-[11px] font-semibold text-ink-400 uppercase tracking-wide block">
                     Members ({targetWorkspace.members?.length || 1})
                   </span>
                   {targetWorkspace.members?.map((m) => (
                     <div
                       key={m.user?._id || m._id}
-                      className="flex items-center justify-between bg-[#FAFAF8] p-2.5 rounded-xl border border-[#ECECE6]"
+                      className="flex items-center justify-between bg-subtle p-2.5 rounded-xl border border-line"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-[#ECECE6] flex items-center justify-center font-bold text-[10px] text-[#63656F]">
+                        <div className="w-7 h-7 rounded-lg bg-canvas flex items-center justify-center font-bold text-[10px] text-ink-600 border border-line">
                           {m.user?.name ? m.user.name[0].toUpperCase() : "U"}
                         </div>
                         <div>
-                          <p className="text-xs font-semibold text-[#14151A]">{m.user?.name || "Member"}</p>
-                          <p className="text-[10px] text-[#8B8D98]">{m.user?.email}</p>
+                          <p className="text-xs font-semibold text-ink-900">{m.user?.name || "Member"}</p>
+                          <p className="text-[10px] text-ink-400">{m.user?.email}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-[#ECECE6] text-[#63656F]">
+                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-canvas text-ink-600 border border-line">
                           {m.role}
                         </span>
                         {isOwner && m.user?._id !== user?._id && (
                           <button
                             type="button"
                             onClick={() => handleRemoveMember(m.user?._id)}
-                            className="text-[#B4B5BD] hover:text-[#E14A2C] text-xs px-1 cursor-pointer"
+                            className="text-ink-400 hover:text-danger-600 text-xs px-1 cursor-pointer"
                             title="Remove member"
                           >
                             ✕
@@ -306,10 +295,10 @@ export default function WorkspaceModal({ isOpen, onClose }) {
 
                 {/* Danger Zone: Delete Workspace */}
                 {isOwner && (
-                  <div className="border border-[#FFD9CB] bg-[#FFF8F6] rounded-xl p-3.5 space-y-2">
-                    <p className="text-xs font-semibold text-[#E14A2C]">Danger zone</p>
-                    <p className="text-[11px] text-[#8B8D98] leading-relaxed">
-                      Permanently removes <span className="font-semibold text-[#63656F]">"{targetWorkspace.name}"</span> and all tasks within it.
+                  <div className="border border-danger-50 bg-danger-50 rounded-xl p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-danger-600">Danger zone</p>
+                    <p className="text-[11px] text-ink-600 leading-relaxed">
+                      Permanently removes <span className="font-semibold text-ink-900">"{targetWorkspace.name}"</span> and all tasks within it.
                     </p>
                     <div className="flex items-center gap-2 pt-0.5">
                       <button
@@ -318,8 +307,8 @@ export default function WorkspaceModal({ isOpen, onClose }) {
                         disabled={isDeleting}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
                           confirmingDelete
-                            ? "bg-[#E14A2C] text-white hover:bg-[#C93E22]"
-                            : "bg-white border border-[#FFD9CB] text-[#E14A2C] hover:bg-[#FFF1EC]"
+                            ? "bg-danger-600 text-white hover:opacity-90"
+                            : "bg-surface border border-danger-50 text-danger-600 hover:opacity-90"
                         }`}
                       >
                         {isDeleting
@@ -332,7 +321,7 @@ export default function WorkspaceModal({ isOpen, onClose }) {
                         <button
                           type="button"
                           onClick={() => setConfirmingDelete(false)}
-                          className="text-xs font-semibold text-[#8B8D98] hover:text-[#14151A] cursor-pointer"
+                          className="text-xs font-semibold text-ink-400 hover:text-ink-900 cursor-pointer"
                         >
                           Cancel
                         </button>

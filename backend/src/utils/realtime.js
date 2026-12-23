@@ -54,6 +54,24 @@ export const emitTaskEvent = (req, task, event) => {
   );
 };
 
+export const emitNoteEvent = (req, note, event) => {
+  if (!io || !note) return;
+  const room = note.workspace
+    ? workspaceRoom(note.workspace.toString())
+    : userRoom(note.owner.toString());
+  safeEmit(
+    room,
+    event,
+    {
+      noteId: note._id.toString(),
+      workspace: note.workspace ? note.workspace.toString() : null,
+      actorId: req.user?._id?.toString() || null,
+      at: new Date().toISOString(),
+    },
+    req.header?.("x-socket-id"),
+  );
+};
+
 // Used when someone stops being a member / the workspace is deleted: their
 // sockets leave the room immediately and are told to refresh their list.
 export const ejectFromWorkspace = (userId, workspaceId) => {

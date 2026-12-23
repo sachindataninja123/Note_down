@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Trash2 } from "lucide-react";
 import Modal from "../Modal";
+import Button from "../ui/Button";
 
 export default function DeleteConfirmModal({
   isOpen,
   taskTitle,
+  itemLabel = "task",
   onConfirm,
   onCancel,
 }) {
@@ -20,28 +23,16 @@ export default function DeleteConfirmModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onCancel} size="sm">
-      <div className="p-6 space-y-4">
-        <div className="w-11 h-11 rounded-xl bg-[#FFF1EC] text-danger-600 flex items-center justify-center border border-[#FFD9CB]">
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-            />
-          </svg>
+      <div className="space-y-4 p-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-danger-50 bg-danger-50 text-danger-600">
+          <Trash2 size={20} />
         </div>
 
         <div>
           <h3 className="text-[15px] font-semibold text-ink-900">
-            Delete task?
+            Delete {itemLabel}?
           </h3>
-          <p className="text-xs text-[#63656F] mt-1.5 leading-relaxed">
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-600">
             Are you sure you want to delete{" "}
             <span className="font-semibold text-ink-900">"{taskTitle}"</span>?
             This action cannot be undone.
@@ -49,21 +40,17 @@ export default function DeleteConfirmModal({
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#63656F] bg-[#F2F2EE] hover:bg-line transition cursor-pointer"
-          >
+          <Button variant="secondary" size="sm" onClick={onCancel}>
             Cancel
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            loading={isDeleting}
             onClick={handleConfirm}
-            disabled={isDeleting}
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-danger-600 hover:bg-[#C93E22] transition cursor-pointer disabled:opacity-50"
           >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </button>
+            Delete
+          </Button>
         </div>
       </div>
     </Modal>

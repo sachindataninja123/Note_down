@@ -4,13 +4,7 @@ import mongoose from "mongoose";
 import User from "../models/user.model.js";
 import { isWorkspaceMember } from "../utils/taskAccess.js";
 import { setIo, userRoom, workspaceRoom } from "../utils/realtime.js";
-
-const allowedOrigins = () =>
-  [
-    "https://note-down-1-8smd.onrender.com",
-    process.env.CLIENT_URL,
-    "http://localhost:5173",
-  ].filter(Boolean);
+import { getAllowedOrigins } from "../utils/corsOrigins.js";
 
 const readCookie = (header, name) => {
   if (!header) return null;
@@ -39,9 +33,11 @@ export const authenticateSocket = async (socket, next) => {
 
     const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
     const user = await User.findById(decoded?._id || decoded?.id)
-      .select("_id name")
+      .select("_id name tokenVersion")
       .lean();
-    if (!user) return next(new Error("unauthorized"));
+    if (!user || decoded.tokenVersion !== user.tokenVersion) {
+      return next(new Error("unauthorized"));
+    }
 
     socket.data.userId = user._id.toString();
     return next();
@@ -79,7 +75,7 @@ export const handleJoinWorkspace = async (socket, workspaceId, ack) => {
 
 export const initSocket = (httpServer) => {
   const io = new Server(httpServer, {
-    cors: { origin: allowedOrigins(), credentials: true },
+    cors: { origin: getAllowedOrigins(), credentials: true },
   });
 
   io.use(authenticateSocket);

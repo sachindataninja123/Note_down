@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import { Bell } from "lucide-react";
 import { getStatus, subscribeStatus } from "../../lib/socket";
 import { setCurrentWorkspace } from "../../features/workspaces/workspaceSlice";
 import {
@@ -87,44 +88,45 @@ export default function NotificationDropdown() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-lg bg-[#F7F7F5] border border-transparent text-[#63656F] hover:text-ink-900 hover:border-line transition cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-ink-600 transition hover:bg-canvas hover:text-ink-900 cursor-pointer"
         title="Notifications"
+        aria-label="Notifications"
       >
-        <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-        </svg>
+        <Bell size={16} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#FF5D3A] text-[9px] font-bold text-white ring-2 ring-white">
+          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger-600 text-[9px] font-bold text-white ring-2 ring-surface">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 rounded-2xl bg-white border border-line shadow-[0_20px_60px_-15px_rgba(20,21,26,0.25)] p-4 z-50 animate-[modalIn_0.15s_ease-out]">
-          <div className="flex items-center justify-between pb-3 border-b border-line">
+        <div className="absolute right-0 z-50 mt-2.5 w-80 rounded-2xl border border-line bg-surface p-4 shadow-pop sm:w-96 animate-[modalIn_0.15s_ease-out]">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-ink-900">Notifications</span>
               {unreadCount > 0 && (
-                <span className="text-[10px] bg-[#EEF2FF] text-[#2F5DFF] font-semibold px-2 py-0.5 rounded-full border border-[#DCE3FF]">
+                <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
                   {unreadCount} new
                 </span>
               )}
             </div>
             {unreadCount > 0 && (
               <button
+                type="button"
                 onClick={handleMarkAllRead}
-                className="text-[11px] text-[#2F5DFF] hover:text-[#1E46E0] font-medium cursor-pointer"
+                className="text-[11px] font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
               >
                 Mark all read
               </button>
             )}
           </div>
 
-          <div className="mt-3 space-y-1.5 max-h-80 overflow-y-auto pr-1">
+          <div className="mt-3 max-h-80 space-y-1.5 overflow-y-auto pr-1">
             {notifications.length === 0 ? (
-              <div className="py-8 text-center text-[#B4B5BD]">
+              <div className="py-8 text-center text-ink-400">
                 <p className="text-xs">No notifications yet.</p>
               </div>
             ) : (
@@ -140,20 +142,20 @@ export default function NotificationDropdown() {
                       handleOpen(n);
                     }
                   }}
-                  className={`p-3 rounded-xl border transition cursor-pointer flex items-start justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                  className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
                     n.isRead
-                      ? "bg-white border-line text-ink-400"
-                      : "bg-[#FAFAF8] border-[#DCE3FF] text-ink-900"
+                      ? "border-line bg-surface text-ink-400"
+                      : "border-brand-100 bg-brand-50/40 text-ink-900"
                   }`}
                 >
                   <div className="space-y-0.5">
                     <p className="text-xs font-semibold">{n.title}</p>
-                    <p className="text-[11px] text-ink-400 leading-relaxed">{n.message}</p>
-                    <span className="text-[9px] text-[#B4B5BD] block pt-1 font-mono">
+                    <p className="text-[11px] leading-relaxed text-ink-400">{n.message}</p>
+                    <span className="block pt-1 font-mono text-[9px] text-ink-400">
                       {new Date(n.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </span>
                   </div>
-                  {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-[#2F5DFF] shrink-0 mt-1" />}
+                  {!n.isRead && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600" />}
                 </div>
               ))
             )}

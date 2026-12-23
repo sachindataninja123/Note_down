@@ -11,6 +11,7 @@ import {
   changePassword,
   updateProfileImage,
   deleteProfileImage,
+  deleteAccount,
 } from "../controllers/auth.controller.js";
 import { isAuth } from "../middlewares/isAuth.js";
 import { authLimiter } from "../middlewares/rateLimiter.js";
@@ -35,5 +36,8 @@ authRouter.post("/change-password", isAuth, authLimiter, changePassword);
 // Profile Image Updation , deletion
 authRouter.put("/profile-image", isAuth, upload.single("profilePic"), updateProfileImage);
 authRouter.delete("/profile-image", isAuth, deleteProfileImage);
+
+// Account deletion (cascades to all user-owned data)
+authRouter.delete("/account", isAuth, authLimiter, deleteAccount);
 
 export default authRouter;
